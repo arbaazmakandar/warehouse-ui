@@ -1,0 +1,135 @@
+# Warehouse Management System — Frontend
+
+A web-based Warehouse Management System for monitoring warehouse occupancy, managing pallets, tracking shuttle status, and administering user access.
+
+## Features
+
+- **Dashboard:** Overview of warehouse inventory, occupancy, and shuttle status.
+- **Warehouse Locations:** Visualize the warehouse storage grid and inspect individual locations.
+- **Pallet Management:** Load, unload, search, and inspect pallets.
+- **Shuttle Monitoring:** View shuttle status and battery levels.
+- **Warehouse History:** Review daily warehouse occupancy snapshots.
+- **User Management:** Create, view, update, and delete user accounts.
+- **Authentication:** JWT-based authentication with automatic access-token refresh.
+- **Role-Based Access:** Different permissions for Admin, Auditor, and Technician users.
+
+## Technology Stack
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- React Router
+- Axios
+- Lucide React
+
+## User Roles
+
+| Feature                  | Admin | Auditor | Technician |
+| ------------------------ | ----- | ------- | ---------- |
+| Dashboard                | Yes   | Yes     | Yes        |
+| View warehouse locations | Yes   | Yes     | Yes        |
+| View pallets             | Yes   | Yes     | Yes        |
+| Load / Unload pallets    | Yes   | No      | Yes        |
+| Monitor shuttles         | Yes   | Yes     | Yes        |
+| View warehouse history   | Yes   | Yes     | No         |
+| Manage users             | Yes   | No      | No         |
+
+## Prerequisites
+
+- Node.js (LTS recommended)
+- npm
+- Running Warehouse Management System backend
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone <frontend-repository-url>
+cd warehouse-ui
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Update the URL if your backend runs on a different address.
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+The frontend will be available at:
+
+`http://localhost:5173`
+
+### 5. Build for production
+
+```bash
+npm run build
+```
+
+### 6. Preview production build
+
+```bash
+npm run preview
+```
+
+## Backend
+
+This frontend communicates with a Django REST Framework backend.
+
+Backend repository: https://github.com/arbaazmakandar/warehouse-api
+
+Make sure the backend server is running and CORS is configured to allow the frontend origin.
+
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── common/
+│   └── ui/
+├── features/
+│   ├── auth/
+│   ├── dashboard/
+│   ├── history/
+│   ├── pallets/
+│   ├── shuttle/
+│   ├── users/
+│   └── warehouse/
+├── hooks/
+├── layouts/
+├── pages/
+├── services/
+└── lib/
+```
+
+The application follows a feature-oriented structure, keeping related components, services, types, and business logic together.
+
+## Authentication and API Communication
+
+- JWT access and refresh tokens are used for authentication.
+- Axios interceptors attach access tokens to authenticated requests.
+- Expired access tokens are refreshed automatically when possible.
+- Role-based route protection restricts access to authorized features.
+
+## Notes
+
+- The frontend requires the backend API to be available.
+- Environment files containing local or deployment-specific configuration should not be committed.
+- Refer to `.env.example` for the expected environment variable.
