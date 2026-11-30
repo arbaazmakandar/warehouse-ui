@@ -235,7 +235,7 @@ function WarehouseLocationsPage() {
         </div>
         <div className="flex items-center gap-2">
           <span className="size-3 rounded-sm bg-emerald-500" />
-          Available ({availableCount})
+          Free Storage ({availableCount})
         </div>
         <div className="flex items-center gap-2">
           <span className="size-3 rounded-sm bg-amber-500" />

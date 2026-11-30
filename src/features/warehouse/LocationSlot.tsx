@@ -26,13 +26,13 @@ function LocationSlot({
     ? "Transfer"
     : isOccupied
       ? "Occupied"
-      : "Available";
+      : "Free";
 
   const style = isTransfer
     ? "border-amber-300 bg-amber-50 text-amber-800"
     : isOccupied
-      ? "border-red-200 bg-red-50 text-red-800"
-      : "border-emerald-200 bg-emerald-50 text-emerald-800";
+      ? "border-red-300 bg-red-100 text-red-900"
+      : "border-emerald-300 bg-emerald-100 text-emerald-900";
   return (
     <button
       type="button"
