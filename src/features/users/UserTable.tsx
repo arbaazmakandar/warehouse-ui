@@ -15,6 +15,7 @@ import type { WarehouseUser } from "./user.types";
 interface UserTableProps {
   users: WarehouseUser[];
   currentUserId: number | null;
+  onSelect: (user: WarehouseUser) => void;
   onEdit: (user: WarehouseUser) => void;
   onDelete: (user: WarehouseUser) => void;
 }
@@ -22,6 +23,7 @@ interface UserTableProps {
 function UserTable({
   users,
   currentUserId,
+  onSelect,
   onEdit,
   onDelete,
 }: UserTableProps) {
@@ -51,17 +53,20 @@ function UserTable({
             </TableRow>
           ) : (
             users.map((user) => (
-              <TableRow key={user.id}>
+              <TableRow
+                key={user.id}
+                onClick={() => onSelect(user)}
+                className="cursor-pointer"
+              >
+                {" "}
                 <TableCell className="font-medium">
                   {user.username}
                 </TableCell>
-
                 <TableCell>
                   <Badge variant="outline">
                     {user.role}
                   </Badge>
                 </TableCell>
-
                 <TableCell>
                   <Badge
                     variant={
@@ -75,7 +80,6 @@ function UserTable({
                       : "Inactive"}
                   </Badge>
                 </TableCell>
-
                 <TableCell>
                   <div className="flex justify-end gap-2">
                     <Button

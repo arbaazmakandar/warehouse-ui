@@ -36,10 +36,6 @@ function PalletTable({
             <TableHead>Pallet Number</TableHead>
             <TableHead>Product</TableHead>
             <TableHead>Barcode</TableHead>
-            <TableHead className="text-right">
-              Quantity
-            </TableHead>
-            <TableHead>Location</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -66,12 +62,7 @@ function PalletTable({
               <TableCell>
                 {pallet.barcode}
               </TableCell>
-              <TableCell className="text-right">
-                {pallet.quantity}
-              </TableCell>
-              <TableCell>
-                {pallet.location_code ?? "—"}
-              </TableCell>
+
               <TableCell>
                 <Badge
                   variant={

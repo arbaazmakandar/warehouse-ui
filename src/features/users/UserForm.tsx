@@ -14,6 +14,7 @@ interface UserFormProps {
   user: WarehouseUser | null;
   submitting: boolean;
   isEditingSelf: boolean;
+  error: string;
   onSubmit: (
     payload:
       | CreateUserPayload
@@ -26,6 +27,7 @@ function UserForm({
   user,
   submitting,
   isEditingSelf,
+  error,
   onSubmit,
   onCancel,
 }: UserFormProps) {
@@ -118,6 +120,11 @@ function UserForm({
           }
           required={!user}
         />
+        {error && (
+          <p className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
       </div>
 
       <div className="space-y-2">

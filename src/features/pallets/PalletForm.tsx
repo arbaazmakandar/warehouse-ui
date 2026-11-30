@@ -1,4 +1,8 @@
-import { useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import axios from "axios";
 
 import { Button } from "@/components/ui/button";
@@ -18,7 +22,6 @@ import type {
   LoadPalletPayload,
   Pallet,
 } from "./pallet.types";
-import WarehouseSlot from "@/features/warehouse/WarehouseSlot";
 
 interface PalletFormProps {
   onSuccess: (
@@ -33,6 +36,12 @@ function PalletForm({
   const [locations, setLocations] = useState<
     WarehouseLocation[]
   >([]);
+
+  const [loadingLocations, setLoadingLocations] =
+    useState(true);
+
+  const [locationsError, setLocationsError] =
+    useState<string | null>(null);
   const [formData, setFormData] = useState({
     pallet_number: "",
     barcode: "",
@@ -40,38 +49,42 @@ function PalletForm({
     quantity: "",
     location_code: "",
   });
-  const [loadingLocations, setLoadingLocations] =
-    useState(false);
+
   const [submitting, setSubmitting] =
     useState(false);
   const [error, setError] = useState<
     string | null
   >(null);
 
-  async function loadAvailableLocations() {
-    setLoadingLocations(true);
-    setError(null);
+  const loadAvailableLocations =
+    useCallback(async () => {
+      setLoadingLocations(true);
+      setLocationsError(null);
 
-    try {
-      const response =
-        await warehouseService.getLocations();
+      try {
+        const response =
+          await warehouseService.getLocations();
 
-      setLocations(response);
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.detail ||
+        setLocations(response);
+      } catch (err) {
+        if (axios.isAxiosError(err)) {
+          setLocationsError(
+            err.response?.data?.detail ||
+              "Unable to load available locations.",
+          );
+        } else {
+          setLocationsError(
             "Unable to load available locations.",
-        );
-      } else {
-        setError(
-          "Unable to load available locations.",
-        );
+          );
+        }
+      } finally {
+        setLoadingLocations(false);
       }
-    } finally {
-      setLoadingLocations(false);
-    }
-  }
+    }, []);
+
+  useEffect(() => {
+    void loadAvailableLocations();
+  }, [loadAvailableLocations]);
 
   function handleChange(
     event: React.ChangeEvent<HTMLInputElement>,
@@ -199,7 +212,13 @@ function PalletForm({
       setSubmitting(false);
     }
   }
-
+  const availableLocations = locations
+    .filter(
+      (location) =>
+        location.location_type === "STORAGE" &&
+        !location.is_occupied,
+    )
+    .sort((a, b) => a.code.localeCompare(b.code));
   return (
     <Card>
       <CardHeader>
@@ -281,91 +300,65 @@ function PalletForm({
               required
             />
           </div>
+          <div className="space-y-2">
+            <label
+              htmlFor="location_code"
+              className="text-sm font-medium"
+            >
+              Storage Location
+            </label>
 
-          <div className="space-y-3">
-            <div>
-              <label className="text-sm font-medium">
-                Storage Location
-              </label>
-
-              <p className="text-xs text-muted-foreground">
-                Select an available slot from the
-                warehouse grid.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-5 gap-2">
-              {[...locations]
-                .sort((a, b) => {
-                  if (a.row !== b.row) {
-                    return a.row - b.row;
-                  }
-
-                  return a.column.localeCompare(
-                    b.column,
-                  );
-                })
-                .map((location) => {
-                  const isAvailable =
-                    location.location_type ===
-                      "STORAGE" &&
-                    !location.is_occupied;
-
-                  return (
-                    <WarehouseSlot
-                      key={location.id}
-                      location={location}
-                      isSelected={
-                        formData.location_code ===
-                        location.code
-                      }
-                      disabled={!isAvailable}
-                      onSelect={(selected) =>
-                        setFormData(
-                          (previous) => ({
-                            ...previous,
-                            location_code:
-                              selected.code,
-                          }),
-                        )
-                      }
-                    />
-                  );
-                })}
-            </div>
-
-            <div className="flex flex-wrap gap-3 text-xs">
-              <span className="flex items-center gap-1">
-                <span className="size-2.5 rounded-sm bg-emerald-500" />
-                Available
-              </span>
-
-              <span className="flex items-center gap-1">
-                <span className="size-2.5 rounded-sm bg-blue-500" />
-                Occupied
-              </span>
-
-              <span className="flex items-center gap-1">
-                <span className="size-2.5 rounded-sm bg-amber-500" />
-                Transfer
-              </span>
-            </div>
-
-            <p className="text-sm">
-              Selected location:{" "}
-              <span className="font-semibold">
-                {formData.location_code || "None"}
-              </span>
+            <p className="text-xs text-muted-foreground">
+              Select an available storage location
+              for this pallet.
             </p>
 
-            {loadingLocations && (
-              <p className="text-xs text-muted-foreground">
-                Loading available locations...
-              </p>
-            )}
+            <select
+              id="location_code"
+              name="location_code"
+              value={formData.location_code}
+              onChange={(event) =>
+                setFormData((previous) => ({
+                  ...previous,
+                  location_code:
+                    event.target.value,
+                }))
+              }
+              disabled={
+                loadingLocations ||
+                !!locationsError ||
+                availableLocations.length === 0
+              }
+              required
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="">
+                {loadingLocations
+                  ? "Loading locations..."
+                  : availableLocations.length ===
+                      0
+                    ? "No available locations"
+                    : "Select a storage location"}
+              </option>
 
-            {locations.length === 0 &&
-              !loadingLocations && (
+              {availableLocations.map(
+                (location) => (
+                  <option
+                    key={location.id}
+                    value={location.code}
+                  >
+                    {location.code}
+                  </option>
+                ),
+              )}
+            </select>
+
+            {locationsError && (
+              <div className="space-y-2">
+                <p className="text-sm text-destructive">
+                  {locationsError}
+                </p>
+
                 <Button
                   type="button"
                   variant="outline"
@@ -373,9 +366,19 @@ function PalletForm({
                   onClick={() =>
                     void loadAvailableLocations()
                   }
+                  disabled={loadingLocations}
                 >
-                  Retry loading locations
+                  Retry
                 </Button>
+              </div>
+            )}
+
+            {!loadingLocations &&
+              !locationsError && (
+                <p className="text-xs text-muted-foreground">
+                  {availableLocations.length}{" "}
+                  available storage locations
+                </p>
               )}
           </div>
 

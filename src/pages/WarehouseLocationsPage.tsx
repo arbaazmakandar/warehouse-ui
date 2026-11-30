@@ -1,14 +1,21 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import axios from "axios";
 
 import { warehouseService } from "@/features/warehouse/warehouseService";
 import WarehouseGrid from "@/features/warehouse/WarehouseGrid";
-import WarehouseDetails from "@/features/warehouse/WarehouseDetails";
+import LocationCodeDetails from "@/features/warehouse/LocationCodeDetails";
+import { palletService } from "@/features/pallets/palletService";
 
 import type { WarehouseLocation } from "@/features/warehouse/warehouse.types";
+import type { Pallet } from "@/features/pallets/pallet.types";
+
 import { Button } from "@/components/ui/button";
 
-function WarehousePage() {
+function WarehouseLocationsPage() {
   const [locations, setLocations] = useState<
     WarehouseLocation[]
   >([]);
@@ -22,30 +29,56 @@ function WarehousePage() {
     string | null
   >(null);
 
+  const [pallets, setPallets] = useState<
+    Pallet[]
+  >([]);
+  const isFetchingRef = useRef(false);
+
   useEffect(() => {
-    async function fetchLocations() {
-      setLoading(true);
-      setError(null);
+    let isMounted = true;
+
+    async function fetchLocations(
+      showLoading = false,
+    ) {
+      // Prevent overlapping API requests.
+      if (isFetchingRef.current) return;
+
+      isFetchingRef.current = true;
+
+      if (showLoading) {
+        setLoading(true);
+      }
 
       try {
-        const response =
-          await warehouseService.getLocations();
+        const [
+          locationsResponse,
+          palletsResponse,
+        ] = await Promise.all([
+          warehouseService.getLocations(),
+          palletService.getPallets(),
+        ]);
 
-        setLocations(response);
+        if (!isMounted) return;
+
+        setLocations(locationsResponse);
+        setPallets(palletsResponse);
         setHasLoaded(true);
+        setError(null);
 
-        // Keep the selected location in sync with fresh data.
+        // Keep selected location synchronized.
         setSelectedLocation((previous) => {
           if (!previous) return null;
 
           return (
-            response.find(
+            locationsResponse.find(
               (location) =>
                 location.id === previous.id,
             ) ?? null
           );
         });
       } catch (err) {
+        if (!isMounted) return;
+
         if (axios.isAxiosError(err)) {
           if (!err.response) {
             setError(
@@ -67,11 +100,48 @@ function WarehousePage() {
           );
         }
       } finally {
-        setLoading(false);
+        isFetchingRef.current = false;
+
+        if (isMounted && showLoading) {
+          setLoading(false);
+        }
       }
     }
 
-    void fetchLocations();
+    // Initial fetch.
+    void fetchLocations(true);
+
+    // Refresh every 3 seconds while the page is visible.
+    const intervalId = window.setInterval(() => {
+      if (
+        document.visibilityState === "visible"
+      ) {
+        void fetchLocations();
+      }
+    }, 3000);
+
+    // Refresh immediately when the user returns to this tab.
+    function handleVisibilityChange() {
+      if (
+        document.visibilityState === "visible"
+      ) {
+        void fetchLocations();
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange,
+    );
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange,
+      );
+    };
   }, [retryCount]);
 
   if (loading && !hasLoaded) {
@@ -126,8 +196,9 @@ function WarehousePage() {
           Warehouse Locations
         </h1>
         <p className="text-sm text-muted-foreground">
-          Monitor storage occupancy and location
-          availability.
+          View storage occupancy, check location
+          availability, and inspect pallet details
+          at the occupied location.
         </p>
       </div>
 
@@ -157,15 +228,9 @@ function WarehousePage() {
         </div>
       )}
 
-      {loading && hasLoaded && !error && (
-        <p className="text-sm text-muted-foreground">
-          Refreshing warehouse locations...
-        </p>
-      )}
-
       <div className="flex flex-wrap gap-4 text-sm">
         <div className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-blue-500" />
+          <span className="size-3 rounded-sm bg-red-500" />
           Occupied ({occupiedCount})
         </div>
         <div className="flex items-center gap-2">
@@ -183,13 +248,13 @@ function WarehousePage() {
           locations={locations}
           onSelect={setSelectedLocation}
         />
-
-        <WarehouseDetails
+        <LocationCodeDetails
           location={selectedLocation}
+          pallets={pallets}
         />
       </div>
     </div>
   );
 }
 
-export default WarehousePage;
+export default WarehouseLocationsPage;

@@ -1,9 +1,6 @@
 import {
-  Bell,
   ChevronDown,
   LogOut,
-  Settings,
-  User,
   Menu,
 } from "lucide-react";
 
@@ -15,19 +12,16 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 import { useNavigate } from "react-router";
-import { authService } from "@/features/auth/authService";
-import type { CurrentUser } from "@/features/auth/authService";
+import { authService } from "@/auth/authService";
+import type { WarehouseUser } from "@/features/users/user.types";
 
 interface HeaderProps {
-  currentUser: CurrentUser;
+  currentUser: WarehouseUser;
   onMenuClick: () => void;
 }
 
@@ -74,16 +68,6 @@ function Header({
       </div>
 
       <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative text-muted-foreground"
-          aria-label="Notifications"
-        >
-          <Bell size={19} />
-          <span className="absolute right-2 top-2 size-2 rounded-full bg-blue-600 ring-2 ring-background" />
-        </Button>
-
         <div className="hidden h-8 w-px bg-border sm:block" />
 
         <DropdownMenu>
@@ -113,29 +97,6 @@ function Header({
             align="end"
             className="w-52"
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>
-                My Account
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem disabled>
-              <User size={16} className="mr-2" />
-              Profile
-            </DropdownMenuItem>
-
-            <DropdownMenuItem disabled>
-              <Settings
-                size={16}
-                className="mr-2"
-              />
-              Settings
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
             <DropdownMenuItem
               onClick={handleLogout}
               className="text-destructive focus:text-destructive"

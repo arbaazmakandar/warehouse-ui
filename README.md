@@ -1,14 +1,14 @@
 # Warehouse Management System — Frontend
 
-A web-based Warehouse Management System for monitoring warehouse occupancy, managing pallets, tracking shuttle status, and administering user access.
+A responsive web-based Warehouse Management System for monitoring warehouse occupancy, managing pallets, tracking shuttle status, and administering user access.
 
 ## Features
 
-- **Dashboard:** Overview of warehouse inventory, occupancy, and shuttle status.
-- **Warehouse Locations:** Visualize the warehouse storage grid and inspect individual locations.
-- **Pallet Management:** Load, unload, search, and inspect pallets.
+- **Dashboard:** Overview of warehouse inventory.
+- **Warehouse Locations:** Visualize the warehouse storage grid and inspect individual locations for pallet details.
+- **Pallet Inventory:** Load/Unload, search, and inspect pallets.
 - **Shuttle Monitoring:** View shuttle status and battery levels.
-- **Warehouse History:** Review daily warehouse occupancy snapshots.
+- **Warehouse History:** Review daily warehouse occupancy snapshots for past 7 days.
 - **User Management:** Create, view, update, and delete user accounts.
 - **Authentication:** JWT-based authentication with automatic access-token refresh.
 - **Role-Based Access:** Different permissions for Admin, Auditor, and Technician users.
@@ -28,7 +28,7 @@ A web-based Warehouse Management System for monitoring warehouse occupancy, mana
 
 | Feature                  | Admin | Auditor | Technician |
 | ------------------------ | ----- | ------- | ---------- |
-| Dashboard                | Yes   | Yes     | Yes        |
+| Dashboard (Overview)     | Yes   | Yes     | Yes        |
 | View warehouse locations | Yes   | Yes     | Yes        |
 | View pallets             | Yes   | Yes     | Yes        |
 | Load / Unload pallets    | Yes   | No      | Yes        |
@@ -101,25 +101,26 @@ Make sure the backend server is running and CORS is configured to allow the fron
 
 ```text
 src/
+├── assets/
+├── auth/
 ├── components/
 │   ├── common/
 │   └── ui/
 ├── features/
-│   ├── auth/
 │   ├── dashboard/
 │   ├── history/
 │   ├── pallets/
 │   ├── shuttle/
 │   ├── users/
 │   └── warehouse/
-├── hooks/
 ├── layouts/
 ├── pages/
-├── services/
-└── lib/
+└──services/
 ```
 
-The application follows a feature-oriented structure, keeping related components, services, types, and business logic together.
+The application follows a feature-oriented structure, keeping related components, services, types, and business logic organized within their respective modules.
+The separate `services` folder contains a centralized Axios API client that manages common HTTP configuration and automatically attaches JWT access tokens to requests.
+It also handles automatic token refreshing on 401 responses, prevents duplicate refresh requests, and redirects users to login when the refresh token is rejected.
 
 ## Authentication and API Communication
 

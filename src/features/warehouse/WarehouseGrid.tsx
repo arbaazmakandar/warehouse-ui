@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import WarehouseSlot from "./WarehouseSlot";
+import LocationSlot from "./LocationSlot";
 import type { WarehouseLocation } from "./warehouse.types";
 
 interface WarehouseGridProps {
@@ -36,7 +36,7 @@ function WarehouseGrid({
     <div className="space-y-3">
       <div className="grid grid-cols-5 gap-3">
         {sortedLocations.map((location) => (
-          <WarehouseSlot
+          <LocationSlot
             key={location.id}
             location={location}
             isSelected={

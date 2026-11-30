@@ -1,45 +1,7 @@
-export interface WarehouseLocation {
-  id: number;
-  code: string;
-  row: number;
-  column: string;
-  location_type: "STORAGE" | "TRANSFER";
-  is_occupied: boolean;
-}
-
-export type PalletStatus =
-  | "IN_WAREHOUSE"
-  | "UNLOADED";
-
-export interface Pallet {
-  id: number;
-  pallet_number: string;
-  barcode: string;
-  product_name: string;
-  quantity: number;
-  location_code: string | null;
-  status: PalletStatus;
-  loaded_at: string | null;
-  unloaded_at: string | null;
-}
-
-export type ShuttleStatus =
-  | "IDLE"
-  | "MOVING"
-  | "LOADING"
-  | "UNLOADING"
-  | "MAINTENANCE";
-
-export interface Shuttle {
-  identifier: string;
-  status: ShuttleStatus;
-  battery_percentage: number;
-}
-
-export interface OccupancyHistory {
-  date: string;
-  occupied_count: number;
-}
+import type { OccupancyHistory } from "../history/history.types";
+import type { Pallet } from "../pallets/pallet.types";
+import type { Shuttle } from "../shuttle/shuttle.types";
+import type { WarehouseLocation } from "../warehouse/warehouse.types";
 
 export interface DashboardData {
   locations: WarehouseLocation[];
@@ -56,8 +18,4 @@ export interface DashboardStats {
   totalPallets: number;
   palletsInWarehouse: number;
   unloadedPallets: number;
-  totalShuttles: number;
-  activeShuttles: number;
-  idleShuttles: number;
-  maintenanceShuttles: number;
 }

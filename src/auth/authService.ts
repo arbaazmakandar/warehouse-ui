@@ -1,9 +1,9 @@
 import api, {
   ACCESS_TOKEN_KEY,
+  REFRESH_TOKEN_KEY,
 } from "@/services/api";
 
-export const REFRESH_TOKEN_KEY =
-  "warehouse_refresh_token";
+import type { WarehouseUser } from "@/features/users/user.types";
 
 interface LoginCredentials {
   username: string;
@@ -13,18 +13,6 @@ interface LoginCredentials {
 interface LoginResponse {
   access: string;
   refresh: string;
-}
-
-export type UserRole =
-  | "ADMIN"
-  | "AUDITOR"
-  | "TECHNICIAN";
-
-export interface CurrentUser {
-  id: number;
-  username: string;
-  is_active: boolean;
-  role: UserRole;
 }
 
 export const authService = {
@@ -47,8 +35,8 @@ export const authService = {
     );
   },
 
-  async getCurrentUser(): Promise<CurrentUser> {
-    const response = await api.get<CurrentUser>(
+  async getCurrentUser(): Promise<WarehouseUser> {
+    const response = await api.get<WarehouseUser>(
       "/api/auth/who-am-i/",
     );
 

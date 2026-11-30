@@ -4,8 +4,7 @@ import axios from "axios";
 import { dashboardService } from "@/features/dashboard/dashboardService";
 import type { DashboardData } from "@/features/dashboard/dashboard.types";
 
-import InventoryStats from "@/features/dashboard/InventoryStats";
-import WarehouseSummary from "@/features/dashboard/WarehouseSummary";
+import WarehouseOverview from "@/features/dashboard/WarehouseOverview";
 import { Button } from "@/components/ui/button";
 
 const initialData: DashboardData = {
@@ -233,8 +232,7 @@ function DashboardPage() {
         </p>
       )}
 
-      <InventoryStats stats={stats} />
-      <WarehouseSummary stats={stats} />
+      <WarehouseOverview stats={stats} />
     </div>
   );
 }

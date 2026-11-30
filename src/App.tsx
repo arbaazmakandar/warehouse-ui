@@ -6,10 +6,10 @@ import {
 } from "react-router";
 
 import AppLayout from "./layouts/AppLayout";
-import LoginPage from "./features/auth/LoginPage";
+import LoginPage from "./auth/LoginPage";
 
 import DashboardPage from "./pages/DashboardPage";
-import WarehousePage from "./pages/WarehousePage";
+import WarehouseLocationsPage from "./pages/WarehouseLocationsPage";
 import PalletsPage from "./pages/PalletsPage";
 import ShuttlePage from "./pages/ShuttlePage";
 import UsersPage from "./pages/UsersPage";
@@ -18,12 +18,12 @@ import { ACCESS_TOKEN_KEY } from "./services/api";
 import { useOutletContext } from "react-router";
 import type { ReactNode } from "react";
 
-import type { CurrentUser } from "./features/auth/authService";
+import type { WarehouseUser } from "@/features/users/user.types";
 import WarehouseHistoryPage from "./pages/WarehouseHistoryPage";
 
 interface RoleRouteProps {
   children: ReactNode;
-  allowedRoles: CurrentUser["role"][];
+  allowedRoles: WarehouseUser["role"][];
 }
 
 function RoleRoute({
@@ -31,7 +31,7 @@ function RoleRoute({
   allowedRoles,
 }: RoleRouteProps) {
   const { currentUser } = useOutletContext<{
-    currentUser: CurrentUser;
+    currentUser: WarehouseUser;
   }>();
 
   if (!allowedRoles.includes(currentUser.role)) {
@@ -80,15 +80,15 @@ function App() {
           element={<DashboardPage />}
         />
         <Route
-          path="/locations"
-          element={<WarehousePage />}
+          path="/warehouse-locations"
+          element={<WarehouseLocationsPage />}
         />
         <Route
-          path="/inventory"
+          path="/pallet-inventory"
           element={<PalletsPage />}
         />
         <Route
-          path="/shuttles"
+          path="/shuttle-monitoring"
           element={<ShuttlePage />}
         />
         <Route
@@ -100,7 +100,7 @@ function App() {
           }
         />
         <Route
-          path="/history"
+          path="/warehouse-history"
           element={
             <RoleRoute
               allowedRoles={["ADMIN", "AUDITOR"]}

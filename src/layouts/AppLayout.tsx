@@ -5,14 +5,14 @@ import axios from "axios";
 import Sidebar from "../components/common/Sidebar";
 import Header from "../components/common/Header";
 
-import { authService } from "@/features/auth/authService";
-import type { CurrentUser } from "@/features/auth/authService";
+import { authService } from "@/auth/authService";
+import type { WarehouseUser } from "@/features/users/user.types";
 
 import { Button } from "@/components/ui/button";
 
 function AppLayout() {
   const [currentUser, setCurrentUser] =
-    useState<CurrentUser | null>(null);
+    useState<WarehouseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);

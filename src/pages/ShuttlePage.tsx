@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 
 import PageHeader from "@/components/common/PageHeader";
-import ShuttleStatus from "@/features/shuttle/ShuttleStatus";
-import ShuttleList from "@/features/shuttle/ShuttleList";
+import ShuttleList from "@/features/shuttle/ShuttleTable";
 import ShuttleDetails from "@/features/shuttle/ShuttleDetails";
 
 import { shuttleService } from "@/features/shuttle/shuttleService";
@@ -97,7 +96,7 @@ function ShuttlePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Shuttle Management"
+        title="Shuttle Monitoring"
         description="Monitor warehouse shuttle status and battery levels."
       />
 
@@ -118,7 +117,6 @@ function ShuttlePage() {
         </div>
       )}
 
-      <ShuttleStatus shuttles={shuttles} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ShuttleList
@@ -128,7 +126,8 @@ function ShuttlePage() {
         />
 
         <ShuttleDetails
-          shuttle={selectedShuttle}
+          shuttles={shuttles}
+          selectedShuttle={selectedShuttle}
         />
       </div>
     </div>

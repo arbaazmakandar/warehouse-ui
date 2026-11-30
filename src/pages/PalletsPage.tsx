@@ -4,8 +4,8 @@ import axios from "axios";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-import { authService } from "@/features/auth/authService";
-import type { CurrentUser } from "@/features/auth/authService";
+import { authService } from "@/auth/authService";
+import type { WarehouseUser } from "@/features/users/user.types";
 
 import { palletService } from "@/features/pallets/palletService";
 import PalletTable from "@/features/pallets/PalletTable";
@@ -21,7 +21,7 @@ function PalletsPage() {
   const [selectedPallet, setSelectedPallet] =
     useState<Pallet | null>(null);
   const [currentUser, setCurrentUser] =
-    useState<CurrentUser | null>(null);
+    useState<WarehouseUser | null>(null);
 
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -209,11 +209,13 @@ function PalletsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
-          Pallet Inventory
+          Pallet Inventory & Operations
         </h1>
+
         <p className="text-sm text-muted-foreground">
-          Search, inspect, and manage warehouse
-          pallets.
+          {canManagePallets
+            ? "Search, inspect, load, and unload warehouse pallets."
+            : "Search and inspect warehouse pallet inventory."}
         </p>
       </div>
 

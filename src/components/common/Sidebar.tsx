@@ -12,7 +12,7 @@ import {
 
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import type { UserRole } from "@/features/auth/authService";
+import type { UserRole } from "@/features/users/user.types";
 
 interface SidebarProps {
   role: UserRole;
@@ -28,26 +28,26 @@ const navigation = [
     roles: ["ADMIN", "AUDITOR", "TECHNICIAN"],
   },
   {
-    name: "Locations",
-    path: "/locations",
+    name: "Warehouse Locations",
+    path: "/warehouse-locations",
     icon: MapPin,
     roles: ["ADMIN", "AUDITOR", "TECHNICIAN"],
   },
   {
-    name: "Inventory",
-    path: "/inventory",
+    name: "Pallet Inventory",
+    path: "/pallet-inventory",
     icon: Package,
     roles: ["ADMIN", "AUDITOR", "TECHNICIAN"],
   },
   {
-    name: "Shuttles",
-    path: "/shuttles",
+    name: "Shuttle Monitoring",
+    path: "/shuttle-monitoring",
     icon: Truck,
     roles: ["ADMIN", "AUDITOR", "TECHNICIAN"],
   },
   {
-    name: "History",
-    path: "/history",
+    name: "Warehouse History",
+    path: "/warehouse-history",
     icon: History,
     roles: ["ADMIN", "AUDITOR"],
   },
@@ -78,11 +78,8 @@ function Sidebar({
 
           <div>
             <h1 className="text-sm font-semibold tracking-wide text-white">
-              Aeon Warehouse
+              Warehouse Management System
             </h1>
-            <p className="text-xs text-slate-400">
-              Management System
-            </p>
           </div>
         </div>
 

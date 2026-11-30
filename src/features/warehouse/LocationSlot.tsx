@@ -12,7 +12,7 @@ interface WarehouseSlotProps {
   disabled?: boolean;
 }
 
-function WarehouseSlot({
+function LocationSlot({
   location,
   onSelect,
   isSelected,
@@ -31,9 +31,8 @@ function WarehouseSlot({
   const style = isTransfer
     ? "border-amber-300 bg-amber-50 text-amber-800"
     : isOccupied
-      ? "border-blue-200 bg-blue-50 text-blue-800"
+      ? "border-red-200 bg-red-50 text-red-800"
       : "border-emerald-200 bg-emerald-50 text-emerald-800";
-
   return (
     <button
       type="button"
@@ -68,4 +67,4 @@ function WarehouseSlot({
   );
 }
 
-export default WarehouseSlot;
+export default LocationSlot;

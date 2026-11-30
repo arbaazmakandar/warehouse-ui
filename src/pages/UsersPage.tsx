@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-
+import axios from "axios";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,20 +14,20 @@ import UserTable from "@/features/users/UserTable";
 import UserForm from "@/features/users/UserForm";
 import UserDetails from "@/features/users/UserDetails";
 import { userService } from "@/features/users/userService";
-import { useUserDetails } from "@/features/users/useUserDetails";
 
 import type {
   WarehouseUser,
   CreateUserPayload,
   UpdateUserPayload,
 } from "@/features/users/user.types";
-import { authService } from "@/features/auth/authService";
+import { authService } from "@/auth/authService";
 
 function UsersPage() {
   const [users, setUsers] = useState<
     WarehouseUser[]
   >([]);
   const [loading, setLoading] = useState(true);
+  const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] =
     useState(false);
   const [error, setError] = useState("");
@@ -38,8 +38,8 @@ function UsersPage() {
   const [editingUser, setEditingUser] =
     useState<WarehouseUser | null>(null);
 
-  const { selectedUser, setSelectedUser } =
-    useUserDetails();
+  const [selectedUser, setSelectedUser] =
+    useState<WarehouseUser | null>(null);
 
   const [deleteDialogOpen, setDeleteDialogOpen] =
     useState(false);
@@ -72,18 +72,24 @@ function UsersPage() {
           updatedSelectedUser ?? null,
         );
       }
-    } catch (err: any) {
-      if (!err.response) {
-        setError(
-          "Unable to connect to the server. Please try again.",
-        );
-      } else if (err.response.status === 403) {
-        setError(
-          "You do not have permission to manage users.",
-        );
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        if (!err.response) {
+          setError(
+            "Unable to connect to the server. Please try again.",
+          );
+        } else if (err.response.status === 403) {
+          setError(
+            "You do not have permission to manage users.",
+          );
+        } else {
+          setError(
+            "Unable to load users. Please try again.",
+          );
+        }
       } else {
-        setError(
-          "Unable to load users. Please try again.",
+        setFormError(
+          "Something went wrong. Please try again.",
         );
       }
     } finally {
@@ -97,12 +103,14 @@ function UsersPage() {
 
   function openCreateDialog() {
     setEditingUser(null);
+    setFormError("");
     setDialogOpen(true);
   }
 
   function openEditDialog(user: WarehouseUser) {
     setEditingUser(user);
     setSelectedUser(user);
+    setFormError("");
     setDialogOpen(true);
   }
 
@@ -113,7 +121,7 @@ function UsersPage() {
   ) {
     try {
       setSubmitting(true);
-      setError("");
+      setFormError("");
       setSuccessMessage("");
 
       if (editingUser) {
@@ -145,6 +153,7 @@ function UsersPage() {
           ...current,
           newUser,
         ]);
+
         setSelectedUser(newUser);
         setSuccessMessage(
           "User created successfully.",
@@ -153,22 +162,32 @@ function UsersPage() {
 
       setDialogOpen(false);
       setEditingUser(null);
-    } catch (err: any) {
-      if (!err.response) {
-        setError(
-          "Unable to connect to the server. Please try again.",
-        );
-      } else if (err.response.status === 400) {
-        const data = err.response.data;
-        const messages =
-          Object.values(data).flat();
-        setError(messages.join(" "));
-      } else if (err.response.status === 403) {
-        setError(
-          "You do not have permission to perform this action.",
-        );
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        if (!err.response) {
+          setFormError(
+            "Unable to connect to the server. Please try again.",
+          );
+        } else if (err.response.status === 400) {
+          const data = err.response.data;
+
+          const messages =
+            Object.values(data).flat();
+
+          setFormError(
+            messages.map(String).join(" "),
+          );
+        } else if (err.response.status === 403) {
+          setFormError(
+            "You do not have permission to perform this action.",
+          );
+        } else {
+          setFormError(
+            "Something went wrong. Please try again.",
+          );
+        }
       } else {
-        setError(
+        setFormError(
           "Something went wrong. Please try again.",
         );
       }
@@ -209,23 +228,29 @@ function UsersPage() {
       );
       setDeleteDialogOpen(false);
       setDeletingUser(null);
-    } catch (err: any) {
-      if (!err.response) {
-        setError(
-          "Unable to connect to the server. Please try again.",
-        );
-      } else if (err.response.status === 400) {
-        setError(
-          err.response.data.detail ??
-            "This user cannot be deleted.",
-        );
-      } else if (err.response.status === 403) {
-        setError(
-          "You do not have permission to delete this user.",
-        );
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        if (!err.response) {
+          setError(
+            "Unable to connect to the server. Please try again.",
+          );
+        } else if (err.response.status === 400) {
+          setError(
+            err.response.data.detail ??
+              "This user cannot be deleted.",
+          );
+        } else if (err.response.status === 403) {
+          setError(
+            "You do not have permission to delete this user.",
+          );
+        } else {
+          setError(
+            "Unable to delete user. Please try again.",
+          );
+        }
       } else {
-        setError(
-          "Unable to delete user. Please try again.",
+        setFormError(
+          "Something went wrong. Please try again.",
         );
       }
     } finally {
@@ -277,6 +302,7 @@ function UsersPage() {
             currentUserId={
               currentUser?.id ?? null
             }
+            onSelect={setSelectedUser}
             onEdit={openEditDialog}
             onDelete={handleDelete}
           />
@@ -304,6 +330,7 @@ function UsersPage() {
             isEditingSelf={
               editingUser?.id === currentUser?.id
             }
+            error={formError}
             onSubmit={handleSubmit}
             onCancel={() => setDialogOpen(false)}
           />
