@@ -26,19 +26,6 @@ const TOTAL_STORAGE_LOCATIONS = 24;
 function HistoryOverview({
   history,
 }: HistoryOverviewProps) {
-  const latestSnapshot = history.at(-1);
-
-  const latestOccupied =
-    latestSnapshot?.occupied_count ?? 0;
-
-  const latestFree =
-    TOTAL_STORAGE_LOCATIONS - latestOccupied;
-
-  const latestUtilization = Math.round(
-    (latestOccupied / TOTAL_STORAGE_LOCATIONS) *
-      100,
-  );
-
   function formatDate(date: string) {
     return new Date(
       `${date}T00:00:00`,
