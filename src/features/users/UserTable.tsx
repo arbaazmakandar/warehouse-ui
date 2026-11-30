@@ -28,7 +28,7 @@ function UserTable({
   onDelete,
 }: UserTableProps) {
   return (
-    <div className="rounded-md border">
+    <div className="min-w-0 rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>

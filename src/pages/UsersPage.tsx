@@ -288,7 +288,7 @@ function UsersPage() {
           Loading users...
         </p>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <UserTable
             users={users}
             currentUserId={

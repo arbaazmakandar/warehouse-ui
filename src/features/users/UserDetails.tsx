@@ -15,7 +15,7 @@ interface UserDetailsProps {
 function UserDetails({ user }: UserDetailsProps) {
   if (!user) {
     return (
-      <Card>
+      <Card className="min-w-0">
         <CardContent className="flex min-h-40 items-center justify-center text-sm text-muted-foreground">
           Select a user to view details.
         </CardContent>
@@ -24,7 +24,7 @@ function UserDetails({ user }: UserDetailsProps) {
   }
 
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle>User Details</CardTitle>
       </CardHeader>

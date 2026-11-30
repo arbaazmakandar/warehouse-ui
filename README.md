@@ -62,7 +62,7 @@ npm install
 Create a `.env` file in the project root:
 
 ```env
-VITE_API_BASE_URL=http://localhost:8000
+VITE_BACKEND_URL=http://localhost:8000
 ```
 
 Update the URL if your backend runs on a different address.
@@ -151,17 +151,17 @@ npx playwright install chromium
 
 The tests read the following environment variables:
 
-| Variable                      | Description                     |
-| ----------------------------- | ------------------------------- |
-| `UI_BASE_URL`                 | Frontend URL used by Playwright |
-| `API_BASE_URL`                | Backend API URL                 |
-| `EVAL_ADMIN_USERNAME`         | Admin test username             |
-| `EVAL_ADMIN_PASSWORD`         | Admin test password             |
-| `EVAL_AUDITOR_USERNAME`       | Auditor test username           |
-| `EVAL_AUDITOR_PASSWORD`       | Auditor test password           |
-| `EVAL_TECHNICIAN_USERNAME`    | Technician test username        |
-| `EVAL_TECHNICIAN_PASSWORD`    | Technician test password        |
-| `PLAYWRIGHT_JSON_OUTPUT_FILE` | JSON report output path         |
+| Variable                      | Description                      |
+| ----------------------------- | -------------------------------- |
+| `UI_PRODUCTION_URL`           | Frontend URL used by Playwright. |
+| `API_BASE_URL`                | Backend API URL                  |
+| `EVAL_ADMIN_USERNAME`         | Admin test username              |
+| `EVAL_ADMIN_PASSWORD`         | Admin test password              |
+| `EVAL_AUDITOR_USERNAME`       | Auditor test username            |
+| `EVAL_AUDITOR_PASSWORD`       | Auditor test password            |
+| `EVAL_TECHNICIAN_USERNAME`    | Technician test username         |
+| `EVAL_TECHNICIAN_PASSWORD`    | Technician test password         |
+| `PLAYWRIGHT_JSON_OUTPUT_FILE` | JSON report output path          |
 
 Set the test credentials in the "warehouse-ui/.env" before executing the tests.
 

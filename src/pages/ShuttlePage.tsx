@@ -118,7 +118,7 @@ function ShuttlePage() {
       )}
 
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <ShuttleList
           shuttles={shuttles}
           selectedShuttle={selectedShuttle}
