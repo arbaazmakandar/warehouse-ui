@@ -16,6 +16,10 @@ function AppLayout() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
+  const [
+    mobileSidebarOpen,
+    setMobileSidebarOpen,
+  ] = useState(false);
 
   useEffect(() => {
     async function loadCurrentUser() {
@@ -89,10 +93,21 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-muted/40">
-      <Sidebar role={currentUser.role} />
+      <Sidebar
+        role={currentUser.role}
+        mobileOpen={mobileSidebarOpen}
+        onClose={() =>
+          setMobileSidebarOpen(false)
+        }
+      />
 
       <div className="min-w-0 flex-1">
-        <Header currentUser={currentUser} />
+        <Header
+          currentUser={currentUser}
+          onMenuClick={() =>
+            setMobileSidebarOpen(true)
+          }
+        />
 
         <main className="p-6 lg:p-8">
           <Outlet context={{ currentUser }} />

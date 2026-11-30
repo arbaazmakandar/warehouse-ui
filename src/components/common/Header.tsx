@@ -4,6 +4,7 @@ import {
   LogOut,
   Settings,
   User,
+  Menu,
 } from "lucide-react";
 
 import {
@@ -27,9 +28,13 @@ import type { CurrentUser } from "@/features/auth/authService";
 
 interface HeaderProps {
   currentUser: CurrentUser;
+  onMenuClick: () => void;
 }
 
-function Header({ currentUser }: HeaderProps) {
+function Header({
+  currentUser,
+  onMenuClick,
+}: HeaderProps) {
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -50,6 +55,15 @@ function Header({ currentUser }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background px-6 lg:px-8">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="md:hidden"
+        onClick={onMenuClick}
+        aria-label="Open navigation"
+      >
+        <Menu size={22} />
+      </Button>
       <div>
         <p className="text-xs text-muted-foreground">
           Warehouse Operations

@@ -7,13 +7,17 @@ import {
   Users,
   MapPin,
   History,
+  X,
 } from "lucide-react";
 
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import type { UserRole } from "@/features/auth/authService";
 
 interface SidebarProps {
   role: UserRole;
+  mobileOpen: boolean;
+  onClose: () => void;
 }
 
 const navigation = [
@@ -55,26 +59,42 @@ const navigation = [
   },
 ];
 
-function Sidebar({ role }: SidebarProps) {
+function Sidebar({
+  role,
+  mobileOpen,
+  onClose,
+}: SidebarProps) {
   const visibleNavigation = navigation.filter(
     (item) => item.roles.includes(role),
   );
 
-  return (
-    <aside className="hidden min-h-screen w-64 shrink-0 flex-col border-r border-slate-800 bg-[#101827] text-slate-300 md:flex">
-      <div className="flex h-16 items-center gap-3 px-6">
-        <div className="flex size-9 items-center justify-center rounded-lg bg-blue-600 text-white">
-          <Warehouse size={20} />
+  const sidebarContent = (
+    <>
+      <div className="flex h-16 items-center justify-between px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+            <Warehouse size={20} />
+          </div>
+
+          <div>
+            <h1 className="text-sm font-semibold tracking-wide text-white">
+              Aeon Warehouse
+            </h1>
+            <p className="text-xs text-slate-400">
+              Management System
+            </p>
+          </div>
         </div>
 
-        <div>
-          <h1 className="text-sm font-semibold tracking-wide text-white">
-            Aeon Warehouse
-          </h1>
-          <p className="text-xs text-slate-400">
-            Management System
-          </p>
-        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-slate-300 hover:bg-slate-800 hover:text-white md:hidden"
+          onClick={onClose}
+          aria-label="Close navigation"
+        >
+          <X size={20} />
+        </Button>
       </div>
 
       <Separator className="bg-slate-800" />
@@ -92,6 +112,7 @@ function Sidebar({ role }: SidebarProps) {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onClick={onClose}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     isActive
@@ -120,7 +141,32 @@ function Sidebar({ role }: SidebarProps) {
           </p>
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="hidden min-h-screen w-64 shrink-0 flex-col border-r border-slate-800 bg-[#101827] text-slate-300 md:flex">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Sidebar */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <button
+            type="button"
+            aria-label="Close navigation"
+            className="absolute inset-0 bg-black/50"
+            onClick={onClose}
+          />
+
+          <aside className="absolute inset-y-0 left-0 flex w-64 max-w-[85vw] flex-col bg-[#101827] text-slate-300 shadow-xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 
