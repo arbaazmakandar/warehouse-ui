@@ -51,82 +51,6 @@ function HistoryOverview({
 
   return (
     <div className="space-y-6">
-      {/* History Statistics */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardDescription>
-              Occupied Locations
-            </CardDescription>
-            <CardTitle className="text-2xl">
-              {latestOccupied}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardDescription>
-              Free Locations
-            </CardDescription>
-            <CardTitle className="text-2xl">
-              {latestFree}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardDescription>
-              Latest Utilization
-            </CardDescription>
-            <CardTitle className="text-2xl">
-              {latestUtilization}%
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
-
-      {/* Occupancy Trend */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Occupancy Trend</CardTitle>
-          <CardDescription>
-            Occupied storage locations across
-            recorded snapshots.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <div className="space-y-4">
-            {history.map((snapshot) => (
-              <div
-                key={snapshot.date}
-                className="grid grid-cols-[90px_minmax(0,1fr)_45px] items-center gap-3"
-              >
-                <span className="text-xs text-muted-foreground">
-                  {formatDate(snapshot.date)}
-                </span>
-
-                <div className="h-3 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-blue-600"
-                    style={{
-                      width: `${(snapshot.occupied_count / TOTAL_STORAGE_LOCATIONS) * 100}%`,
-                    }}
-                  />
-                </div>
-
-                <span className="text-right text-xs font-medium tabular-nums">
-                  {snapshot.occupied_count}/
-                  {TOTAL_STORAGE_LOCATIONS}
-                </span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Occupancy Records */}
       <Card>
         <CardHeader>
@@ -181,6 +105,45 @@ function HistoryOverview({
               })}
             </TableBody>
           </Table>
+        </CardContent>
+      </Card>
+      {/* Occupancy Trend */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Occupancy Trend</CardTitle>
+          <CardDescription>
+            Occupied storage locations across
+            recorded snapshots.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <div className="space-y-4">
+            {history.map((snapshot) => (
+              <div
+                key={snapshot.date}
+                className="grid grid-cols-[90px_minmax(0,1fr)_45px] items-center gap-3"
+              >
+                <span className="text-xs text-muted-foreground">
+                  {formatDate(snapshot.date)}
+                </span>
+
+                <div className="h-3 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-blue-600"
+                    style={{
+                      width: `${(snapshot.occupied_count / TOTAL_STORAGE_LOCATIONS) * 100}%`,
+                    }}
+                  />
+                </div>
+
+                <span className="text-right text-xs font-medium tabular-nums">
+                  {snapshot.occupied_count}/
+                  {TOTAL_STORAGE_LOCATIONS}
+                </span>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     </div>
