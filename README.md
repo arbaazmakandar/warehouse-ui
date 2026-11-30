@@ -34,7 +34,7 @@ A responsive web-based Warehouse Management System for monitoring warehouse occu
 | Load / Unload pallets    | Yes   | No      | Yes        |
 | Monitor shuttles         | Yes   | Yes     | Yes        |
 | View warehouse history   | Yes   | Yes     | No         |
-| Manage users             | Yes   | No      | No         |
+| Manage users(CRUD)       | Yes   | No      | No         |
 
 ## Prerequisites
 
@@ -128,6 +128,65 @@ It also handles automatic token refreshing on 401 responses, prevents duplicate 
 - Axios interceptors attach access tokens to authenticated requests.
 - Expired access tokens are refreshed automatically when possible.
 - Role-based route protection restricts access to authorized features.
+
+## End-to-End Testing
+
+The frontend uses **Playwright** with Chromium for browser-based end-to-end testing.
+
+The tests interact with the running frontend and backend to verify authentication, role-based access, user management, pallet operations, warehouse location updates, and form validation.
+
+### Test prerequisites
+
+- Frontend and Backend must both be running.
+- Test accounts must exist in the backend.
+- Playwright Chromium must be installed.
+
+Install the browser if required:
+
+```bash
+npx playwright install chromium
+```
+
+### Test environment variables
+
+The tests read the following environment variables:
+
+| Variable                      | Description                     |
+| ----------------------------- | ------------------------------- |
+| `UI_BASE_URL`                 | Frontend URL used by Playwright |
+| `API_BASE_URL`                | Backend API URL                 |
+| `EVAL_ADMIN_USERNAME`         | Admin test username             |
+| `EVAL_ADMIN_PASSWORD`         | Admin test password             |
+| `EVAL_AUDITOR_USERNAME`       | Auditor test username           |
+| `EVAL_AUDITOR_PASSWORD`       | Auditor test password           |
+| `EVAL_TECHNICIAN_USERNAME`    | Technician test username        |
+| `EVAL_TECHNICIAN_PASSWORD`    | Technician test password        |
+| `PLAYWRIGHT_JSON_OUTPUT_FILE` | JSON report output path         |
+
+Set the test credentials in the "warehouse-ui/.env" before executing the tests.
+
+### Running the tests
+
+Start the backend and frontend servers in separate terminals. Then execute the tests from the frontend project directory:
+
+```bash
+npx playwright test
+```
+
+The test command runs Playwright in non-interactive mode.
+
+### Test reports
+
+Playwright generates test execution reports:
+
+- **JSON report:** `test-results/results.json`
+- **HTML report:** `playwright-report/`
+
+Open the HTML report using:
+
+```bash
+npx playwright show-report
+```
 
 ## Notes
 

@@ -103,10 +103,10 @@ function PalletsPage() {
     message: string,
   ) {
     setPallets((previous) => [
-      pallet,
       ...previous.filter(
         (item) => item.id !== pallet.id,
       ),
+      pallet,
     ]);
     setSelectedPallet(pallet);
     setSuccessMessage(message);
