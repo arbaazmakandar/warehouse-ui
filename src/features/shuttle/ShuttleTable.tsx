@@ -1,9 +1,12 @@
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
 import { Badge } from "@/components/ui/badge";
 import type { Shuttle } from "./shuttle.types";
 
@@ -18,84 +21,72 @@ function ShuttleList({
   selectedShuttle,
   onSelect,
 }: ShuttleListProps) {
-  const getStatusVariant = (
-    status: Shuttle["status"],
-  ) => {
-    switch (status) {
-      case "IDLE":
-        return "secondary";
-      case "MOVING":
-        return "default";
-      case "LOADING":
-      case "UNLOADING":
-        return "outline";
-      case "MAINTENANCE":
-        return "destructive";
-      default:
-        return "secondary";
-    }
-  };
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Shuttle Fleet</CardTitle>
-      </CardHeader>
+    <div className="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Shuttle ID</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Battery</TableHead>
+          </TableRow>
+        </TableHeader>
 
-      <CardContent className="space-y-3">
-        {shuttles.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No shuttles available.
-          </p>
-        ) : (
-          shuttles.map((shuttle) => (
-            <button
-              key={shuttle.identifier}
-              type="button"
-              onClick={() => onSelect(shuttle)}
-              className={`w-full rounded-lg border p-4 text-left transition-colors hover:bg-muted ${
-                selectedShuttle?.identifier ===
-                shuttle.identifier
-                  ? "border-primary bg-muted"
-                  : ""
-              }`}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-semibold">
+        <TableBody>
+          {shuttles.length === 0 ? (
+            <TableRow>
+              <TableCell
+                colSpan={3}
+                className="h-24 text-center text-muted-foreground"
+              >
+                No shuttles available.
+              </TableCell>
+            </TableRow>
+          ) : (
+            shuttles.map((shuttle) => (
+              <TableRow
+                key={shuttle.identifier}
+                onClick={() => onSelect(shuttle)}
+                className={`cursor-pointer ${
+                  selectedShuttle?.identifier ===
+                  shuttle.identifier
+                    ? "bg-muted"
+                    : ""
+                }`}
+              >
+                <TableCell className="font-medium">
                   {shuttle.identifier}
-                </span>
+                </TableCell>
 
-                <Badge
-                  variant={getStatusVariant(
-                    shuttle.status,
-                  )}
-                >
-                  {shuttle.status}
-                </Badge>
-              </div>
+                <TableCell>
+                  <Badge variant="outline">
+                    {shuttle.status}
+                  </Badge>
+                </TableCell>
 
-              <div className="mt-3 flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">
-                  Battery
-                </span>
-                <span className="font-medium">
-                  {shuttle.battery_percentage}%
-                </span>
-              </div>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <span className="min-w-10 font-medium">
+                      {shuttle.battery_percentage}
+                      %
+                    </span>
 
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-primary transition-all"
-                  style={{
-                    width: `${shuttle.battery_percentage}%`,
-                  }}
-                />
-              </div>
-            </button>
-          ))
-        )}
-      </CardContent>
-    </Card>
+                    <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all"
+                        style={{
+                          width: `${shuttle.battery_percentage}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 

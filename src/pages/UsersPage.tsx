@@ -20,8 +20,7 @@ import type {
   CreateUserPayload,
   UpdateUserPayload,
 } from "@/features/users/user.types";
-import { authService } from "@/auth/authService";
-
+import { useOutletContext } from "react-router";
 function UsersPage() {
   const [users, setUsers] = useState<
     WarehouseUser[]
@@ -46,23 +45,16 @@ function UsersPage() {
   const [deletingUser, setDeletingUser] =
     useState<WarehouseUser | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [currentUser, setCurrentUser] =
-    useState<WarehouseUser | null>(null);
-
+  const { currentUser } = useOutletContext<{
+    currentUser: WarehouseUser;
+  }>();
   async function loadUsers() {
     try {
       setLoading(true);
       setError("");
-
-      const [data, loggedInUser] =
-        await Promise.all([
-          userService.getUsers(),
-          authService.getCurrentUser(),
-        ]);
+      const data = await userService.getUsers();
 
       setUsers(data);
-      setCurrentUser(loggedInUser);
-
       if (selectedUser) {
         const updatedSelectedUser = data.find(
           (user) => user.id === selectedUser.id,

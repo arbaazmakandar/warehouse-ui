@@ -4,7 +4,6 @@ import axios from "axios";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-import { authService } from "@/auth/authService";
 import type { WarehouseUser } from "@/features/users/user.types";
 
 import { palletService } from "@/features/pallets/palletService";
@@ -13,6 +12,7 @@ import PalletDetails from "@/features/pallets/PalletDetails";
 import PalletForm from "@/features/pallets/PalletForm";
 
 import type { Pallet } from "@/features/pallets/pallet.types";
+import { useOutletContext } from "react-router";
 
 function PalletsPage() {
   const [pallets, setPallets] = useState<
@@ -20,8 +20,9 @@ function PalletsPage() {
   >([]);
   const [selectedPallet, setSelectedPallet] =
     useState<Pallet | null>(null);
-  const [currentUser, setCurrentUser] =
-    useState<WarehouseUser | null>(null);
+  const { currentUser } = useOutletContext<{
+    currentUser: WarehouseUser;
+  }>();
 
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -41,14 +42,10 @@ function PalletsPage() {
       setError(null);
 
       try {
-        const [palletResponse, userResponse] =
-          await Promise.all([
-            palletService.getPallets(),
-            authService.getCurrentUser(),
-          ]);
+        const palletResponse =
+          await palletService.getPallets();
 
         setPallets(palletResponse);
-        setCurrentUser(userResponse);
         setHasLoaded(true);
 
         setSelectedPallet((previous) => {
