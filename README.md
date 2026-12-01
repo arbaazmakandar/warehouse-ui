@@ -13,6 +13,8 @@ A responsive web-based Warehouse Management System for monitoring warehouse occu
 - **Authentication:** JWT-based authentication with automatic access-token refresh.
 - **Role-Based Access:** Different permissions for Admin, Auditor, and Technician users.
 
+Please find like to DESIGN.md here https://github.com/arbaazmakandar/warehouse-ui/blob/main/DESIGN.md
+
 ## Technology Stack
 
 - React 19.3.1
@@ -94,9 +96,6 @@ Backend repository: https://github.com/arbaazmakandar/warehouse-api
 Make sure the backend server is running and CORS is configured to allow the frontend origin.
 
 ## Project Structure
-
-Please find like to DESIGN.md here
-
 
 ```text
 src/
@@ -188,5 +187,6 @@ npx playwright show-report
 
 ## Notes
 
+- Please find AI_USAGE.md here https://github.com/arbaazmakandar/warehouse-ui/blob/main/AI_USAGE.md
 - The frontend requires the backend API to be available.
 - Refer to `.env.example` for the expected environment variable.
