@@ -20,7 +20,9 @@ Frontend Hosted link:- https://warehouse-ui-lilac.vercel.app/
 Demo Usernames:-
 
 DEMO_ADMIN= demo_admin
+
 DEMO_AUDITOR= demo_auditor
+
 DEMO_TECHNICIAN= demo_technician
 
 Backend Hosted Link:- https://warehouse-api-4rm0.onrender.com/
