@@ -96,11 +96,7 @@ The model stores monitoring data; it does not implement shuttle movement or hard
 
 Each snapshot stores only its date and occupied storage-count value. Pallet details and current locations are stored separately in `Pallet` and `Location`; snapshots do not retain historical pallet-to-location assignments.
 
-The chart is historical rather than a live count. The seed command supplies reproducible sample values for seven dates.
-
 The `create_occupancy_snapshot` Django management command creates the snapshot for the current local date and retains only the latest seven records.
-
-The backend GitHub Actions workflow at `warehouse-api/.github/workflows/daily-occupancy-snapshot.yml` runs this command daily at **6:00 AM Asia/Kolkata**. Its cron schedule is `0 6 * * *`, with the timezone set to `Asia/Kolkata`; the workflow can also be started manually through `workflow_dispatch`. The scheduled job checks out the backend, sets up Python, installs its dependencies, and connects to the configured database using GitHub Actions secrets before creating the snapshot.
 
 ## Main workflows
 
@@ -151,35 +147,28 @@ current free = 24 - current occupied
 
 The frontend refreshes warehouse data after operations and polls (3s intervals) while active to show changes from another session under normal network conditions.
 
-### User administration
-
-User management is restricted to admins. API and UI changes use role choices and Django password hashing.
-
-The backend prevents an admin from changing their own role, deactivating themselves, or deleting themselves. A separate audit/history table for self-account attempts was not required.
-
 ## Validation and failure handling
 
-- Quantity must be at least one.
+- Pallet Quantity must be at least one.
 - Pallet number and barcode must be unique.
 - Location codes must identify valid locations.
 - A1 cannot hold an active storage pallet.
 - A storage location cannot have a second active pallet.
 - Invalid, missing, expired, or unauthorized requests receive clear DRF errors.
-- Loading and unloading use transactions so location and pallet changes are committed together.
-- `select_for_update()` provides row-locking protection on databases that support it.
-- SQLite lacks PostgreSQL-style row locking, so the conditional uniqueness constraint and transaction logic remain important safeguards.
+- Loading and unloading use transactions.atomic so location and pallet changes are committed together.
 
-The frontend distinguishes connection, timeout, validation, permission, and server failures where appropriate. Previously loaded data can remain visible with a refresh warning.
+The frontend distinguishes connection, timeout, validation, permission, and server failures where appropriate.
 
 ## Assumptions and trade-offs
 
-- One warehouse is sufficient, so no Warehouse entity was added.
+- Only Admin can do User Operations
+- One warehouse is sufficient, so no Warehouse table was added.
 - A storage location has at most one active pallet.
-- Pallet reload preserves the existing pallet record.
+- Pallet reload preserves the existing pallet record in Pallets Table updating with the supplied values and assumes that the Pallet Number and Barcode are unique to it and linked together for a pallet.
 - Unloaded pallets return to A1 and leave active warehouse stock.
 - Shuttle status is monitoring data, not remote hardware control.
 - Historical occupancy values are synthetic and reproducible for the exercise.
-- Browser local storage is used for demonstration JWTs. Secure HTTP-only cookies would be a different, more secure production architecture.
+- Browser local storage is used for demonstration JWTs. Secure HTTP-only cookies or session management would be a different, more secure production architecture.
 
 ## Deferred work
 
@@ -203,8 +192,12 @@ Implementation verification is recorded across:
 - Chromium Playwright workflows
 - hosted health, CORS, login, database persistence, and demo users
 
-### Meaning of the historical occupancy chart
+## Meaning of the historical occupancy chart
 
-The historical occupancy chart shows the number of occupied storage locations on each recorded snapshot date. It does not show live occupancy and does not identify individual pallets or pallet movements. A rising value indicates that more of the 24 storage locations were occupied on that date; a falling value indicates that fewer locations were occupied.
+There is a command created for rolling 7 day history in this file `warehouse-api/warehouse/management/commands/create_occupancy_snapshot.py` the command captures the current count calculating IN_WAREHOUSE Pallets and writes to Occupancy History Table.
+
+The historical occupancy chart shows the number of occupied storage locations on each recorded snapshot date. It does not show live occupancy and does not show individual pallets or pallet movements.
 
 The chart uses the snapshot's `occupied_count` and also derives free locations as `24 - occupied_count`. Utilization is the percentage of the 24 storage locations occupied on that date. Historical values may be synthetic demo data, so they explain past warehouse occupancy rather than a real-time operational status.
+
+The backend repository is configured for a GitHub Actions workflow at `warehouse-api/.github/workflows/daily-occupancy-snapshot.yml` runs this command daily at **6:00 AM Asia/Kolkata**. Its cron schedule is `0 6 * * *`, with the timezone set to `Asia/Kolkata`; the workflow can also be started manually through `workflow_dispatch`. The scheduled job checks out the backend, sets up Python, installs its dependencies, and connects to the configured database using GitHub Actions secrets before creating the snapshot.
