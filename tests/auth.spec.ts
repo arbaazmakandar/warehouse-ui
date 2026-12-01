@@ -843,10 +843,17 @@ test("admin loads and unloads a pallet and releases its storage location", async
 }) => {
   await signInAs(page, "ADMIN");
 
-  const locationsResponsePromise =
-    page.waitForResponse((response) =>
+  const locationsResponsePromise: Promise<
+    {
+      code: string;
+      location_type: string;
+      is_occupied: boolean;
+    }[]
+  > = page
+    .waitForResponse((response) =>
       response.url().endsWith("/api/locations/"),
-    );
+    )
+    .then((response) => response.json());
   await page.goto("/pallet-inventory");
   await expect(
     page.getByText("Load New Pallet", {
@@ -854,14 +861,7 @@ test("admin loads and unloads a pallet and releases its storage location", async
     }),
   ).toBeVisible();
 
-  const locationsResponse =
-    await locationsResponsePromise;
-  const locations =
-    (await locationsResponse.json()) as {
-      code: string;
-      location_type: string;
-      is_occupied: boolean;
-    }[];
+  const locations = await locationsResponsePromise;
   const expectedAvailableCodes = locations
     .filter(
       (location) =>
