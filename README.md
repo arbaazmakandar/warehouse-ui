@@ -15,6 +15,16 @@ A responsive web-based Warehouse Management System for monitoring warehouse occu
 
 Please find like to DESIGN.md here https://github.com/arbaazmakandar/warehouse-ui/blob/main/DESIGN.md
 
+Frontend Hosted link:- https://warehouse-ui-lilac.vercel.app/
+
+Demo Usernames:-
+
+DEMO_ADMIN= demo_admin
+DEMO_AUDITOR= demo_auditor
+DEMO_TECHNICIAN= demo_technician
+
+Backend Hosted Link:- https://warehouse-api-4rm0.onrender.com/
+
 ## Technology Stack
 
 - React 19.3.1
@@ -44,8 +54,8 @@ Please find like to DESIGN.md here https://github.com/arbaazmakandar/warehouse-u
 
 ## Prerequisites
 
-- Node.js (LTS recommended)
-- npm
+- Node.js LTS (version used during development v26.4.0)
+- npm (version used during development 11.17.0.)
 - Running Warehouse Management System backend
 
 ## Setup
@@ -53,7 +63,7 @@ Please find like to DESIGN.md here https://github.com/arbaazmakandar/warehouse-u
 ### 1. Clone the repository
 
 ```bash
-git clone <frontend-repository-url>
+git clone https://github.com/arbaazmakandar/warehouse-ui.git
 cd warehouse-ui
 ```
 
@@ -68,7 +78,7 @@ npm install
 Create a `.env` file in the project root:
 
 ```env
-VITE_BACKEND_URL=http://localhost:8000
+VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
 Update the URL if your backend runs on a different address/port.
@@ -76,10 +86,19 @@ Update the URL if your backend runs on a different address/port.
 ### 4. Start the development server
 
 ```bash
-npm run dev
+npm start
 ```
 
-The frontend will be available at:
+The server uses `HOST` and `PORT` when set. Defaults are `127.0.0.1` and `5173`.
+If the selected port is already in use, Vite exits instead of silently choosing a different port.
+
+For example:
+
+```bash
+HOST=0.0.0.0 PORT=4173 npm start
+```
+
+By default, the frontend will be available at:
 
 `http://localhost:5173`
 
@@ -149,16 +168,16 @@ npx playwright install chromium
 
 The tests read the following environment variables:
 
-| Variable                      | Description                      |
-| ----------------------------- | -------------------------------- |
-| `UI_URL`                      | Frontend URL used by Playwright. |
-| `EVAL_ADMIN_USERNAME`         | Admin test username              |
-| `EVAL_ADMIN_PASSWORD`         | Admin test password              |
-| `EVAL_AUDITOR_USERNAME`       | Auditor test username            |
-| `EVAL_AUDITOR_PASSWORD`       | Auditor test password            |
-| `EVAL_TECHNICIAN_USERNAME`    | Technician test username         |
-| `EVAL_TECHNICIAN_PASSWORD`    | Technician test password         |
-| `PLAYWRIGHT_JSON_OUTPUT_FILE` | JSON report output path          |
+| Variable                      | Description                     |
+| ----------------------------- | ------------------------------- |
+| `UI_BASE_URL`                 | Frontend URL used by Playwright |
+| `EVAL_ADMIN_USERNAME`         | Admin test username             |
+| `EVAL_ADMIN_PASSWORD`         | Admin test password             |
+| `EVAL_AUDITOR_USERNAME`       | Auditor test username           |
+| `EVAL_AUDITOR_PASSWORD`       | Auditor test password           |
+| `EVAL_TECHNICIAN_USERNAME`    | Technician test username        |
+| `EVAL_TECHNICIAN_PASSWORD`    | Technician test password        |
+| `PLAYWRIGHT_JSON_OUTPUT_FILE` | JSON report output path         |
 
 Set the test credentials in the "warehouse-ui/.env" before executing the tests.
 
@@ -173,6 +192,8 @@ npm test
 The test command runs Playwright in non-interactive mode.
 
 ### Test reports
+
+Please find generated report here https://github.com/arbaazmakandar/warehouse-ui/blob/main/test-results/results.json
 
 Playwright generates test execution reports:
 

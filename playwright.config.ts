@@ -21,7 +21,7 @@ if (existsSync(apiEnvironmentFile)) {
   );
 
   for (const name of [
-    "UI_URL",
+    "UI_BASE_URL",
     "EVAL_ADMIN_USERNAME",
     "EVAL_ADMIN_PASSWORD",
     "EVAL_AUDITOR_USERNAME",
@@ -39,10 +39,11 @@ if (existsSync(apiEnvironmentFile)) {
 }
 
 const baseURL =
-  process.env.UI_URL || "http://127.0.0.1:5173";
+  process.env.UI_BASE_URL ||
+  "http://127.0.0.1:5173";
 const jsonOutputFile =
   process.env.PLAYWRIGHT_JSON_OUTPUT_FILE ||
-  "test-results/results.json";
+  "test-results/results22.json";
 
 export default defineConfig({
   testDir: "./tests",
