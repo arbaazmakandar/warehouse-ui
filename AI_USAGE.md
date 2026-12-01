@@ -54,4 +54,3 @@ Multiple AI suggestions were corrected during implementation:
 - USER management can be restricted/allowed to anyone
 - Many warehouses if there then it will be big project
 - Pallets are assumed to have 1 type product only
-- 

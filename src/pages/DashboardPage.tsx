@@ -2,21 +2,15 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 import { dashboardService } from "@/features/dashboard/dashboardService";
-import type { DashboardData } from "@/features/dashboard/dashboard.types";
 
 import WarehouseOverview from "@/features/dashboard/WarehouseOverview";
 import { Button } from "@/components/ui/button";
+import type { WarehouseLocation } from "@/features/warehouse/warehouse.types";
 
-const initialData: DashboardData = {
-  locations: [],
-  pallets: [],
-  shuttles: [],
-  history: [],
-};
-
+const initialData: WarehouseLocation[] = [];
 function DashboardPage() {
   const [data, setData] =
-    useState<DashboardData>(initialData);
+    useState<WarehouseLocation[]>(initialData);
   const [loading, setLoading] = useState(true);
   const [hasLoaded, setHasLoaded] =
     useState(false);
@@ -31,35 +25,11 @@ function DashboardPage() {
       setError(null);
 
       try {
-        const [locations, pallets, shuttles] =
-          await Promise.all([
-            dashboardService.getLocations(),
-            dashboardService.getPallets(),
-            dashboardService.getShuttles(),
-          ]);
+        const [locations] = await Promise.all([
+          dashboardService.getLocations(),
+        ]);
 
-        let history: DashboardData["history"] =
-          [];
-
-        try {
-          history =
-            await dashboardService.getOccupancyHistory();
-        } catch (err) {
-          // Technicians are not allowed to view history.
-          if (
-            !axios.isAxiosError(err) ||
-            err.response?.status !== 403
-          ) {
-            throw err;
-          }
-        }
-
-        setData({
-          locations,
-          pallets,
-          shuttles,
-          history,
-        });
+        setData(locations);
 
         setHasLoaded(true);
       } catch (err) {
@@ -93,7 +63,7 @@ function DashboardPage() {
 
   const stats = (() => {
     const storageLocations =
-      data.locations.filter(
+      data.filter(
         (location) =>
           location.location_type === "STORAGE",
       );
@@ -101,31 +71,6 @@ function DashboardPage() {
     const occupiedLocations =
       storageLocations.filter(
         (location) => location.is_occupied,
-      ).length;
-
-    const palletsInWarehouse =
-      data.pallets.filter(
-        (pallet) =>
-          pallet.status === "IN_WAREHOUSE",
-      ).length;
-
-    const activeShuttles = data.shuttles.filter(
-      (shuttle) =>
-        [
-          "MOVING",
-          "LOADING",
-          "UNLOADING",
-        ].includes(shuttle.status),
-    ).length;
-
-    const idleShuttles = data.shuttles.filter(
-      (shuttle) => shuttle.status === "IDLE",
-    ).length;
-
-    const maintenanceShuttles =
-      data.shuttles.filter(
-        (shuttle) =>
-          shuttle.status === "MAINTENANCE",
       ).length;
 
     return {
@@ -143,14 +88,6 @@ function DashboardPage() {
                 100,
             )
           : 0,
-      totalPallets: data.pallets.length,
-      palletsInWarehouse,
-      unloadedPallets:
-        data.pallets.length - palletsInWarehouse,
-      totalShuttles: data.shuttles.length,
-      activeShuttles,
-      idleShuttles,
-      maintenanceShuttles,
     };
   })();
 

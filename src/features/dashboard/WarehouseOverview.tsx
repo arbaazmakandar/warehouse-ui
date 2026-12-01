@@ -12,10 +12,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import type { DashboardStats } from "./dashboard.types";
-
 interface WarehouseOverviewProps {
-  stats: DashboardStats;
+  stats: {
+    totalStorageLocations: number;
+    occupiedLocations: number;
+    availableLocations: number;
+    utilizationPercentage: number;
+  };
 }
 
 function WarehouseOverview({

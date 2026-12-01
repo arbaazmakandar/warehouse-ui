@@ -1,4 +1,4 @@
-# Design Notes
+# Design of Warehouse Management System
 
 ## Interpretation
 
@@ -38,49 +38,69 @@ Local evaluation uses SQLite through `SQLITE_PATH`. Hosted deployments may use P
 
 ### User
 
-`User` extends Django's `AbstractUser` and adds a `role` field with `ADMIN`, `AUDITOR`, or `TECHNICIAN`.
+`User` extends Django's `AbstractUser`, but the API exposes only the fields selected by `UserSerializer`:
 
-Passwords are stored using Django password hashing. API responses do not expose password values.
+- `id`: read-only primary key.
+- `username`.
+- `is_active`.
+- `role`: maximum 20 characters; `ADMIN`, `AUDITOR`, or `TECHNICIAN`; defaults to `ADMIN`. Incoming role values are converted to uppercase.
+- `password`: required, write-only input validated by Django's password validators; never returned in API responses.
+
+Other inherited `AbstractUser` fields and relationships are not included in this serializer's API representation. Passwords are stored using Django password hashing.
 
 ### Location
 
-`Location` stores a row and column and derives its code from those values, such as `B2`. A database uniqueness constraint prevents duplicate row-column combinations.
+- `id`: primary key.
+- `code`: derived from column and row (for example, `B2`); not a stored field.
+- `row`: positive small integer from 1 to 5.
+- `column`: one-character choice from A to E.
+- `location_type`: `STORAGE` or `TRANSFER`.
+- `is_occupied`: computed from whether the location has a pallet with status `IN_WAREHOUSE`; not a stored field.
 
-A1 is marked `TRANSFER`; every other location is marked `STORAGE`.
+The `(row, column)` pair is unique. A1 is marked `TRANSFER`; every other location is marked `STORAGE`.
 
 ### Pallet
 
-A pallet has a separate Django database `id` and a user-entered `pallet_number`. This keeps the internal record identifier distinct from the warehouse-visible pallet number.
+- `id`: read-only auto-incrementing primary key.
+- `pallet_number`: maximum 50 characters; unique.
+- `barcode`: maximum 100 characters; unique.
+- `product_name`: maximum 200 characters.
+- `quantity`: positive integer, minimum 1; no explicit maximum validator is configured.
+- `location_code`: read-only representation of the related `Location.code`.
+- `status`: read-only; `IN_WAREHOUSE` or `UNLOADED`.
+- `loaded_at` and `unloaded_at`: read-only timestamps, nullable in the model.
 
-It stores:
+The database stores a required location foreign key that references the Location row’s auto-generated id primary key. location_code is a derived, human-readable API field, not a database column or primary key. This keeps the relationship tied to the location record rather than its display code.This decision has been taken for a robust system implementation. Referenced locations cannot be deleted while pallets use them. A conditional database constraint allows at most one pallet with status `IN_WAREHOUSE` at a designated location_code.
 
-- pallet number
-- barcode
-- product name
-- quantity
-- current location
-- active/unloaded status
-- loaded timestamp
-- unloaded timestamp
+Load Pallet uses input fields
+`pallet_number` (maximum 50 characters),
+`barcode` (maximum 100),
+`product_name` (maximum 200),
+`quantity` (minimum 1), and
+`location_code` (maximum 2).
 
-Pallet number and barcode are unique. A conditional database constraint allows at most one pallet with status `IN_WAREHOUSE` at a location.
+Unloading uses `location_code` (maximum 2).
 
 ### Shuttle
 
-The `Shuttle` model stores its identifier, status, and battery percentage. This brief did not require shuttle movement or hardware control.
+- `identifier`: maximum 50 characters and primary key.
+- `status`: maximum 30 characters; `IDLE`, `MOVING`, `LOADING`, `UNLOADING`, or `MAINTENANCE`.
+- `battery_percentage`: positive small integer from 0 to 100; defaults to 100.
+
+The model stores monitoring data; it does not implement shuttle movement or hardware control.
 
 ### OccupancyHistory
 
-`OccupancyHistory` stores a date and an occupied storage-count snapshot. It is separate from current warehouse occupancy:
+- `date`: date field and primary key; no date range is configured.
+- `occupied_count`: positive small integer from 0 to 24.
 
-```text
-current occupied = active pallets in 24 storage locations
-current free = 24 - current occupied
-```
+Each snapshot stores only its date and occupied storage-count value. Pallet details and current locations are stored separately in `Pallet` and `Location`; snapshots do not retain historical pallet-to-location assignments.
 
-The chart is historical rather than a live count. The seed command supplies reproducible sample values for seven dates. The documented snapshot date and record meaning should be kept separate from a live warehouse map.
+The chart is historical rather than a live count. The seed command supplies reproducible sample values for seven dates.
 
-If a daily snapshot is generated, only the storage count is recorded; pallet-level details remain in the pallet and location tables.
+The `create_occupancy_snapshot` Django management command creates the snapshot for the current local date and retains only the latest seven records.
+
+The backend GitHub Actions workflow at `warehouse-api/.github/workflows/daily-occupancy-snapshot.yml` runs this command daily at **6:00 AM Asia/Kolkata**. Its cron schedule is `0 6 * * *`, with the timezone set to `Asia/Kolkata`; the workflow can also be started manually through `workflow_dispatch`. The scheduled job checks out the backend, sets up Python, installs its dependencies, and connects to the configured database using GitHub Actions secrets before creating the snapshot.
 
 ## Main workflows
 
@@ -92,7 +112,7 @@ The frontend refreshes an expired access token when a refresh token is available
 
 Backend permissions enforce role restrictions independently of frontend route guards.
 
-### Loading
+### Pallet Loading
 
 The load dialog collects:
 
@@ -106,7 +126,7 @@ The backend validates uniqueness, quantity, location format, and location availa
 
 For an unloaded pallet, loading reuses the existing pallet record and clears `unloaded_at`. A new active pallet is created for a new pallet number.
 
-### Unloading
+### Pallet Unloading
 
 The technician or admin selects an occupied storage location and unloads it. The API verifies that the location is storage and contains an active pallet, then:
 
@@ -118,9 +138,18 @@ A1 is a transient point and is not counted as a storage location.
 
 ### Warehouse map synchronization
 
-The map fetches locations and pallet details. An occupied location has both a red style and occupied text/state. A1 is visually distinct.
+The map fetches locations and pallet details. An occupied location has both a red style and occupied text. A1 is visually distinct.
 
-The frontend refreshes warehouse data after operations and can poll while active to show changes from another session under normal network conditions.
+Current occupied locations is derived from `Location` and `Pallet`, not read from `OccupancyHistory`. For the live map and dashboard, `LocationSerializer` sets `is_occupied` by checking whether that location has a related `Pallet` with status `IN_WAREHOUSE`. The dashboard filters locations to `STORAGE`, counts those marked occupied, then calculates available locations as total storage locations minus occupied locations.
+
+The daily snapshot command independently queries `Pallet` records with status `IN_WAREHOUSE` whose related `Location` is `STORAGE`, counts distinct locations, and saves that count in `OccupancyHistory.occupied_count`. This counts occupied storage slots, not the pallets' `quantity`; the transfer location A1 is excluded.
+
+```text
+current occupied = active pallets in 24 storage locations
+current free = 24 - current occupied
+```
+
+The frontend refreshes warehouse data after operations and polls (3s intervals) while active to show changes from another session under normal network conditions.
 
 ### User administration
 
@@ -156,11 +185,10 @@ The frontend distinguishes connection, timeout, validation, permission, and serv
 
 Not implemented:
 
-- physical shuttle integration
-- shuttle movement animation
-- complete pallet movement-event history
-- two-person approval for administrator changes
-- a production audit log
+- Shuttle Operation
+- Complete pallet movement-event history :- If a pallet is loaded, unloaded, re-loaded, its location and previous data
+- User changing their own credentials
+- A detailed audit log for warehouse
 
 ## Verification
 
@@ -174,3 +202,9 @@ Implementation verification is recorded across:
 - frontend TypeScript and production builds
 - Chromium Playwright workflows
 - hosted health, CORS, login, database persistence, and demo users
+
+### Meaning of the historical occupancy chart
+
+The historical occupancy chart shows the number of occupied storage locations on each recorded snapshot date. It does not show live occupancy and does not identify individual pallets or pallet movements. A rising value indicates that more of the 24 storage locations were occupied on that date; a falling value indicates that fewer locations were occupied.
+
+The chart uses the snapshot's `occupied_count` and also derives free locations as `24 - occupied_count`. Utilization is the percentage of the 24 storage locations occupied on that date. Historical values may be synthetic demo data, so they explain past warehouse occupancy rather than a real-time operational status.
