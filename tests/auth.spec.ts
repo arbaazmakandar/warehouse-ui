@@ -946,7 +946,7 @@ test("admin loads and unloads a pallet and releases its storage location", async
   await page.goto("/warehouse-locations");
   await expect(
     page.getByRole("button", {
-      name: `${locationCode}, Available`,
+      name: `${locationCode}, Free`,
     }),
   ).toBeVisible();
 
@@ -1190,14 +1190,21 @@ test("pallet loading rejects duplicate pallet numbers and barcodes", async ({
       ],
     }),
   );
-  const palletsResponsePromise =
-    page.waitForResponse(
+  const palletsResponsePromise: Promise<
+    {
+      pallet_number: string;
+      barcode: string;
+      status: string;
+    }[]
+  > = page
+    .waitForResponse(
       (response) =>
         response
           .url()
           .endsWith("/api/pallets/") &&
         response.status() === 200,
-    );
+    )
+    .then((response) => response.json());
   await page.goto("/pallet-inventory");
   await expect(
     page.getByRole("heading", {
@@ -1210,13 +1217,7 @@ test("pallet loading rejects duplicate pallet numbers and barcodes", async ({
     }),
   ).toBeVisible();
 
-  const pallets = (await (
-    await palletsResponsePromise
-  ).json()) as {
-    pallet_number: string;
-    barcode: string;
-    status: string;
-  }[];
+  const pallets = await palletsResponsePromise;
   const existingPallet = pallets.find(
     (pallet) => pallet.status === "IN_WAREHOUSE",
   );

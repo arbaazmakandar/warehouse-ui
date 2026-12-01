@@ -153,7 +153,7 @@ The tests read the following environment variables:
 
 | Variable                      | Description                      |
 | ----------------------------- | -------------------------------- |
-| `UI_PRODUCTION_URL`           | Frontend URL used by Playwright. |
+| `UI_URL`                      | Frontend URL used by Playwright. |
 | `API_BASE_URL`                | Backend API URL                  |
 | `EVAL_ADMIN_USERNAME`         | Admin test username              |
 | `EVAL_ADMIN_PASSWORD`         | Admin test password              |
@@ -170,7 +170,7 @@ Set the test credentials in the "warehouse-ui/.env" before executing the tests.
 Start the backend and frontend servers in separate terminals. Then execute the tests from the frontend project directory:
 
 ```bash
-npx playwright test
+npm test
 ```
 
 The test command runs Playwright in non-interactive mode.
