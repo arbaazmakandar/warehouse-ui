@@ -15,14 +15,18 @@ A responsive web-based Warehouse Management System for monitoring warehouse occu
 
 ## Technology Stack
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- shadcn/ui
-- React Router
-- Axios
-- Lucide React
+- React 19.3.1
+- TypeScript 6.0.3
+- Vite 8.4.0
+- Tailwind CSS 4.3.5
+- shadcn/ui (shadcn CLI 4.23.1; Base UI 1.9.0)
+- React Router 8.5.3
+- Axios 1.21.1
+- Lucide React 1.83.0
+
+### Testing
+
+- Playwright 1.65.1
 
 ## User Roles
 
@@ -42,7 +46,7 @@ A responsive web-based Warehouse Management System for monitoring warehouse occu
 - npm
 - Running Warehouse Management System backend
 
-## Getting Started
+## Setup
 
 ### 1. Clone the repository
 
@@ -65,7 +69,7 @@ Create a `.env` file in the project root:
 VITE_BACKEND_URL=http://localhost:8000
 ```
 
-Update the URL if your backend runs on a different address.
+Update the URL if your backend runs on a different address/port.
 
 ### 4. Start the development server
 
@@ -77,19 +81,11 @@ The frontend will be available at:
 
 `http://localhost:5173`
 
-### 5. Build for production
-
-```bash
-npm run build
-```
-
-### 6. Preview production build
-
-```bash
-npm run preview
-```
-
 ## Backend
+
+Please find backend setup instructions in this README.md file from here
+
+https://github.com/arbaazmakandar/warehouse-api/blob/main/README.md
 
 This frontend communicates with a Django REST Framework backend.
 
@@ -98,6 +94,9 @@ Backend repository: https://github.com/arbaazmakandar/warehouse-api
 Make sure the backend server is running and CORS is configured to allow the frontend origin.
 
 ## Project Structure
+
+Please find like to DESIGN.md here
+
 
 ```text
 src/
@@ -126,7 +125,7 @@ It also handles automatic token refreshing on 401 responses, prevents duplicate 
 
 - JWT access and refresh tokens are used for authentication.
 - Axios interceptors attach access tokens to authenticated requests.
-- Expired access tokens are refreshed automatically when possible.
+- Expired access tokens are refreshed automatically.
 - Role-based route protection restricts access to authorized features.
 
 ## End-to-End Testing
@@ -154,7 +153,6 @@ The tests read the following environment variables:
 | Variable                      | Description                      |
 | ----------------------------- | -------------------------------- |
 | `UI_URL`                      | Frontend URL used by Playwright. |
-| `API_BASE_URL`                | Backend API URL                  |
 | `EVAL_ADMIN_USERNAME`         | Admin test username              |
 | `EVAL_ADMIN_PASSWORD`         | Admin test password              |
 | `EVAL_AUDITOR_USERNAME`       | Auditor test username            |
@@ -191,5 +189,4 @@ npx playwright show-report
 ## Notes
 
 - The frontend requires the backend API to be available.
-- Environment files containing local or deployment-specific configuration should not be committed.
 - Refer to `.env.example` for the expected environment variable.
