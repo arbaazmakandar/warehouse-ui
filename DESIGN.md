@@ -2,15 +2,18 @@
 
 ## Interpretation
 
-The application implements the warehouse brief as a small persistent operations system:
+The application implements the warehouse brief as a small persistent operations system, based on postgresql DB:
 
 - The warehouse is a 5 x 5 grid with columns A-E and rows 1-5.
 - A1 is the transfer point.
 - The remaining 24 locations are storage locations.
 - One active pallet can occupy each storage location.
-- The shuttle is monitored through database-backed status and battery values; movement and hardware control are simulated only by completing operations immediately.
+- There can be Pallet of only one Product Name at a location
+- The shuttle is monitored through database-backed status and battery values
 
-All users can view the dashboard, warehouse map, pallets, and shuttle status. Admins can manage users and perform stock operations. Auditors have read-only access. Technicians can load and unload pallets.
+All users can view the dashboard, warehouse map, pallets, and shuttle status. Admins can manage users and perform pallet stock operations. Auditors have read-only access. Admins and Technicians only can load and unload pallets. Technicians cannot view warehouse past 7 day history while Admins and Auditors can. Auditor cannot perform pallet stock operations
+
+A user cannot change their own details. As was mentioned that user administration is available to admins.
 
 ## Architecture
 

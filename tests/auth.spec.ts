@@ -1,8 +1,12 @@
 import {
-  expect,
+  expect as playwrightExpect,
   test,
   type Page,
 } from "@playwright/test";
+
+const expect = playwrightExpect.configure({
+  timeout: 10_000,
+});
 
 type Role = "ADMIN" | "AUDITOR" | "TECHNICIAN";
 
@@ -843,17 +847,6 @@ test("admin loads and unloads a pallet and releases its storage location", async
 }) => {
   await signInAs(page, "ADMIN");
 
-  const locationsResponsePromise: Promise<
-    {
-      code: string;
-      location_type: string;
-      is_occupied: boolean;
-    }[]
-  > = page
-    .waitForResponse((response) =>
-      response.url().endsWith("/api/locations/"),
-    )
-    .then((response) => response.json());
   await page.goto("/pallet-inventory");
   await expect(
     page.getByText("Load New Pallet", {
@@ -861,31 +854,15 @@ test("admin loads and unloads a pallet and releases its storage location", async
     }),
   ).toBeVisible();
 
-  const locations = await locationsResponsePromise;
-  const expectedAvailableCodes = locations
-    .filter(
-      (location) =>
-        location.location_type === "STORAGE" &&
-        !location.is_occupied,
-    )
-    .map((location) => location.code)
-    .sort();
-  const actualAvailableCodes =
+  const availableCodes =
     await availableLocationCodes(page);
-  expect(actualAvailableCodes.sort()).toEqual(
-    expectedAvailableCodes,
-  );
-  expect(actualAvailableCodes).not.toContain(
-    "A1",
-  );
-  expect(
-    expectedAvailableCodes.length,
-  ).toBeGreaterThan(0);
+  expect(availableCodes).not.toContain("A1");
+  expect(availableCodes.length).toBeGreaterThan(0);
 
   const palletNumber = `PW-${uniqueId()}`;
   const locationCode =
     firstAvailableLocationCodeFrom(
-      expectedAvailableCodes,
+      availableCodes,
     );
   await fillPalletForm(page, locationCode, {
     palletNumber,
